@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "kr.songstay.foodmap",
+      "sha256_cert_fingerprints": [
+        "67:A4:54:E2:5C:5B:83:D0:C4:7D:66:35:0E:61:B2:D0:99:2F:FD:A8:31:29:8A:85:96:83:24:91:02:B8:B5:24"
+      ]
+    }
+  }
+]
