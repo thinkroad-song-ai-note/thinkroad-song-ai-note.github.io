@@ -42,5 +42,16 @@
         "86:2B:94:3C:05:0A:7E:8B:AB:C3:2A:31:54:28:2D:CC:D5:48:3A:C1:27:90:6D:6A:1E:F3:9A:5E:37:15:BE:70"
       ]
     }
+  },
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "kr.songstay.hanpannoljaadult",
+      "sha256_cert_fingerprints": [
+        "24:44:86:35:1A:B6:DD:AF:D3:77:B9:F9:35:E5:8C:6F:A4:8C:8D:99:95:B1:85:89:8F:DF:82:F1:33:AE:3E:EC",
+        "E3:07:96:87:A5:BF:25:0A:F8:17:46:3D:CF:EC:05:C5:33:67:B2:4D:86:35:5D:94:31:3D:73:E8:D1:20:84:4B"
+      ]
+    }
   }
 ]
