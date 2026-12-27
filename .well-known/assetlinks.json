@@ -38,7 +38,8 @@
       "namespace": "android_app",
       "package_name": "kr.songstay.anthurryup",
       "sha256_cert_fingerprints": [
-        "02:11:24:DC:2C:71:0F:6F:5B:43:0D:23:4E:5C:4F:0B:53:F0:55:4D:00:C1:A3:5C:CA:38:95:35:CB:0A:58:81"
+        "02:11:24:DC:2C:71:0F:6F:5B:43:0D:23:4E:5C:4F:0B:53:F0:55:4D:00:C1:A3:5C:CA:38:95:35:CB:0A:58:81",
+        "86:2B:94:3C:05:0A:7E:8B:AB:C3:2A:31:54:28:2D:CC:D5:48:3A:C1:27:90:6D:6A:1E:F3:9A:5E:37:15:BE:70"
       ]
     }
   }
