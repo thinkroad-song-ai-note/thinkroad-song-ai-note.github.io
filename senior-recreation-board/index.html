@@ -1,0 +1,1122 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>어르신 레크리에이션 — 팀 점수판 · 랜덤 퀴즈</title>
+<meta name="description" content="주간보호센터·요양원·경로당 TV 큰 화면용 무료 웹앱. 팀 점수판, 박수·팡파르·딩동댕 효과음, 타이머, 랜덤 퀴즈 뽑기.">
+<meta name="theme-color" content="#FAF6EE">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏆</text></svg>">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#FAF6EE; --ink:#1E293B; --sub:#475569; --line:#E2D9C6;
+  --blue:#1D4ED8; --red:#DC2626; --green:#047857; --amber:#B45309;
+  --gold:#F59E0B; --golddeep:#B45309;
+}
+html,body{margin:0;height:100%}
+body{
+  font-family:"Pretendard","Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",system-ui,-apple-system,sans-serif;
+  background:var(--bg); color:var(--ink); font-size:20px; line-height:1.4;
+  overflow:hidden;
+}
+button{font-family:inherit;cursor:pointer;color:inherit}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:4px solid #1E293B;outline-offset:3px}
+#app{height:100dvh;display:flex;flex-direction:column;min-height:0}
+
+/* ───────── header ───────── */
+header.top{
+  display:flex;align-items:center;gap:12px;padding:8px 18px;background:#fff;
+  border-bottom:3px solid var(--line);flex:0 0 auto;
+}
+.brand{display:flex;align-items:center;gap:8px;font-weight:900;font-size:24px;letter-spacing:-.02em;white-space:nowrap}
+.brand .cup{font-size:30px;line-height:1}
+.tabs{display:flex;gap:8px;flex:1;justify-content:center;min-width:0}
+.tab{
+  border:3px solid #CBD5E1;background:#fff;border-radius:999px;
+  font-size:21px;font-weight:900;padding:8px 20px;min-height:52px;white-space:nowrap;
+  color:#334155;transition:background .12s,color .12s,border-color .12s;
+}
+.tab:hover{border-color:#94A3B8}
+.tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.mute{
+  border:3px solid #CBD5E1;background:#fff;border-radius:999px;font-size:20px;font-weight:900;
+  padding:8px 16px;min-height:52px;white-space:nowrap;color:#334155;
+}
+.mute.off{background:#FEE2E2;border-color:#FCA5A5;color:#991B1B}
+
+/* ───────── main ───────── */
+main{flex:1;min-height:0;display:flex;flex-direction:column;padding:10px 18px 4px}
+.page{flex:1;min-height:0;display:none;flex-direction:column;gap:10px}
+.page.active{display:flex}
+footer{flex:0 0 auto;text-align:center;font-size:12px;color:#94A3B8;padding:2px 0 4px;letter-spacing:.02em}
+
+/* ───────── scoreboard ───────── */
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.bar-left{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.seg{display:flex;background:#fff;border:3px solid var(--line);border-radius:16px;padding:4px;gap:4px}
+.seg button{border:0;background:transparent;font-size:23px;font-weight:900;padding:6px 18px;border-radius:11px;color:var(--sub);min-height:46px}
+.seg button.on{background:var(--ink);color:#fff}
+.hint{font-size:15px;color:#64748B;font-weight:700}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn{border:0;border-radius:16px;font-weight:900;font-size:22px;padding:8px 20px;min-height:54px;white-space:nowrap;transition:transform .06s}
+.btn:active{transform:translateY(3px)}
+.btn.gold{background:linear-gradient(135deg,#FBBF24,#F59E0B);color:#3B1D00;box-shadow:0 5px 0 #B4530955}
+.btn.gold:active{box-shadow:0 2px 0 #B4530955}
+.btn.light{background:#fff;border:3px solid #CBD5E1;color:#334155}
+.btn.danger{background:linear-gradient(135deg,#EF4444,#DC2626);color:#fff;box-shadow:0 5px 0 #991B1B55}
+
+.teams{flex:1;min-height:0;display:grid;gap:12px;grid-template-columns:repeat(var(--n,2),minmax(0,1fr))}
+.team{
+  position:relative;display:flex;flex-direction:column;min-height:0;background:#fff;
+  border:4px solid var(--c);border-radius:24px;overflow:hidden;
+  box-shadow:0 6px 0 rgba(30,41,59,.10);transition:box-shadow .2s;
+}
+.team.leader{box-shadow:0 0 0 5px #FBBF24,0 8px 0 rgba(180,83,9,.35)}
+.team .band{position:relative;background:var(--c);padding:4px 64px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.tname{
+  width:100%;border:0;background:transparent;color:#fff;text-align:center;
+  font-size:clamp(24px,2.5vw,34px);font-weight:900;padding:4px 4px;border-radius:8px;
+  font-family:inherit;letter-spacing:-.01em;text-overflow:ellipsis;
+}
+.tname:focus{background:rgba(255,255,255,.22);box-shadow:inset 0 0 0 2px #fff}
+.crown{position:absolute;left:10px;top:50%;transform:translateY(-50%) scale(0);font-size:30px;line-height:1;transition:transform .25s cubic-bezier(.2,1.6,.4,1);transform-origin:center}
+.team.leader .crown{transform:translateY(-50%) scale(1)}
+.rank{
+  position:absolute;right:8px;top:50%;transform:translateY(-50%);
+  font-size:19px;font-weight:900;background:#FEF3C7;color:#92400E;padding:1px 10px;border-radius:999px;
+  opacity:0;transition:opacity .2s;pointer-events:none;
+}
+.team.leader .rank{opacity:1}
+.team .body{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:2px 10px}
+.score{
+  font-variant-numeric:tabular-nums;font-weight:900;color:var(--c);
+  font-size:clamp(70px,10.5vw,140px);line-height:1;letter-spacing:-.03em;
+}
+@keyframes pop{0%{transform:scale(1)}45%{transform:scale(1.24)}100%{transform:scale(1)}}
+@keyframes dip{0%{transform:scale(1)}45%{transform:scale(.84)}100%{transform:scale(1)}}
+.score.pop{animation:pop .34s cubic-bezier(.2,1.6,.4,1)}
+.score.dip{animation:dip .28s ease-out}
+.pts{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:8px;padding:0 12px 12px;flex:0 0 auto}
+.pts button{
+  border-radius:16px;min-height:64px;font-size:clamp(24px,2.5vw,36px);font-weight:900;
+  font-variant-numeric:tabular-nums;transition:transform .06s,box-shadow .06s;
+}
+.p1{background:var(--c);color:#fff;border:0;box-shadow:0 5px 0 rgba(0,0,0,.22)}
+.p5{background:#fff;color:var(--c);border:3px solid var(--c);box-shadow:0 5px 0 rgba(0,0,0,.12)}
+.pm{background:#F1F5F9;color:#334155;border:3px solid #CBD5E1;box-shadow:0 5px 0 rgba(0,0,0,.10)}
+.pts button:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+
+.bottom{display:grid;grid-template-columns:1.12fr 1fr;gap:12px;flex:0 0 auto}
+.panel{background:#fff;border:3px solid var(--line);border-radius:20px;padding:7px 12px;display:flex;align-items:center;gap:10px;min-width:0}
+.timer .presets{display:flex;gap:6px;flex:0 0 auto}
+.preset{border:3px solid #CBD5E1;background:#fff;border-radius:12px;font-size:19px;font-weight:900;padding:5px 10px;min-height:46px;color:#334155}
+.preset.on{background:#E0F2FE;border-color:#0284C7;color:#075985}
+.tdisp{
+  font-variant-numeric:tabular-nums;font-weight:900;font-size:clamp(38px,4.3vw,56px);line-height:1;
+  min-width:150px;text-align:center;color:var(--ink);letter-spacing:-.01em;
+}
+.tdisp.done{color:#DC2626;animation:blink .7s steps(2) infinite}
+@keyframes blink{50%{opacity:.35}}
+.timer.done{background:#FEF2F2;border-color:#FCA5A5}
+.tbtns{display:flex;gap:8px;margin-left:auto;flex:0 0 auto}
+.tbtn{border:0;border-radius:14px;font-size:21px;font-weight:900;padding:8px 14px;min-height:54px;white-space:nowrap}
+.tbtn.start{background:linear-gradient(135deg,#059669,#047857);color:#fff;box-shadow:0 5px 0 #065F4655}
+.tbtn.reset{background:#fff;border:3px solid #CBD5E1;color:#334155}
+.tbtn:active{transform:translateY(3px)}
+.snd{border:0;border-radius:16px;flex:1;min-height:64px;font-size:clamp(21px,2.2vw,28px);font-weight:900;padding:6px 8px;white-space:nowrap;box-shadow:0 5px 0 rgba(0,0,0,.16);transition:transform .06s}
+.snd:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.16)}
+.snd.clap{background:linear-gradient(135deg,#FDE68A,#FBBF24);color:#422006}
+.snd.fan{background:linear-gradient(135deg,#F9A8D4,#EC4899);color:#fff}
+.snd.ding{background:linear-gradient(135deg,#6EE7B7,#10B981);color:#022C22}
+
+/* ───────── quiz ───────── */
+.quiztop{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.cats{display:flex;gap:8px;flex-wrap:wrap}
+.cat{border:3px solid var(--line);background:#fff;border-radius:999px;padding:6px 16px;font-size:20px;font-weight:900;color:var(--sub);min-height:50px;white-space:nowrap}
+.cat.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.remain{font-size:21px;font-weight:900;color:#334155;background:#FEF3C7;border:3px solid #FCD34D;border-radius:14px;padding:6px 14px;white-space:nowrap}
+.remain b{color:#B45309;font-size:26px}
+.qcard{
+  flex:1;min-height:0;background:#fff;border:4px solid var(--line);border-radius:28px;
+  padding:12px 26px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;gap:8px;overflow:auto;position:relative;
+}
+.qcard.rolling{border-color:#FBBF24;background:#FFFDF5}
+.cardback{display:flex;flex-direction:column;align-items:center;gap:6px}
+.backicon{font-size:clamp(60px,7vw,100px);line-height:1.1}
+.qcard.rolling .backicon{animation:spinwob .4s ease-in-out infinite}
+@keyframes spinwob{0%{transform:rotate(-14deg) scale(1)}50%{transform:rotate(14deg) scale(1.12)}100%{transform:rotate(-14deg) scale(1)}}
+.backbig{font-size:clamp(28px,3.2vw,46px);font-weight:900;letter-spacing:-.01em}
+.backsub{font-size:clamp(18px,1.8vw,24px);font-weight:700;color:#64748B}
+.qcat{display:inline-flex;align-items:center;gap:8px;font-weight:900;font-size:21px;padding:4px 18px;border-radius:999px;background:var(--cc,#334155);color:#fff;flex:0 0 auto}
+.choseong{
+  font-size:clamp(54px,7.2vw,104px);font-weight:900;letter-spacing:.16em;padding-left:.16em;
+  color:var(--ink);line-height:1.1;word-break:keep-all;
+}
+.qtext{font-size:clamp(28px,3.3vw,50px);font-weight:900;line-height:1.32;letter-spacing:-.01em;word-break:keep-all}
+.qcard.revealed .choseong{font-size:clamp(36px,4.2vw,60px);color:#475569}
+.qcard.revealed .qtext{font-size:clamp(22px,2.2vw,32px);color:#475569;font-weight:800}
+.ansbox{
+  width:100%;max-width:1000px;background:#ECFDF5;border:4px solid #10B981;border-radius:22px;
+  padding:8px 20px;display:flex;flex-direction:column;align-items:center;gap:2px;animation:zoomin .28s ease-out;
+}
+.ansbox.neg{background:#FEF2F2;border-color:#EF4444}
+@keyframes zoomin{0%{transform:scale(.85);opacity:0}100%{transform:scale(1);opacity:1}}
+.anslabel{font-size:19px;font-weight:900;color:#047857;letter-spacing:.12em}
+.ansbox.neg .anslabel{color:#B91C1C}
+.anstext{font-size:clamp(38px,4.6vw,72px);font-weight:900;color:#065F46;line-height:1.15;word-break:keep-all}
+.anstext.neg{color:#B91C1C}
+.ans-extra{font-size:clamp(18px,1.8vw,25px);font-weight:800;color:#065F46;line-height:1.35;word-break:keep-all}
+.ansbox.neg .ans-extra{color:#991B1B}
+.recall{
+  background:#FFF7ED;border:3px dashed #FDBA74;border-radius:18px;padding:7px 20px;
+  font-size:clamp(19px,2vw,27px);font-weight:800;color:#9A3412;word-break:keep-all;max-width:1000px;
+}
+.recall b{color:#C2410C;margin-right:4px}
+.awards{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:2px}
+.awards button{
+  border:0;border-radius:16px;padding:8px 22px;min-height:56px;
+  font-size:clamp(21px,2.2vw,30px);font-weight:900;color:#fff;background:var(--c);
+  box-shadow:0 5px 0 rgba(0,0,0,.2);transition:transform .06s;
+}
+.awards button:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.actionbar{display:flex;gap:12px;align-items:center;justify-content:center;flex:0 0 auto}
+.qmain{
+  flex:1;max-width:620px;border:0;border-radius:20px;min-height:68px;
+  font-size:clamp(24px,2.5vw,32px);font-weight:900;color:#fff;
+  background:linear-gradient(135deg,#334155,#1E293B);box-shadow:0 6px 0 rgba(0,0,0,.25);
+  transition:transform .06s;
+}
+.qmain.show-ans{background:linear-gradient(135deg,#059669,#047857);box-shadow:0 6px 0 rgba(6,95,70,.5)}
+.qmain:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.qshuffle{min-height:68px;padding:0 22px;font-size:22px;font-weight:900;border-radius:20px;border:3px solid #CBD5E1;background:#fff;color:#334155;white-space:nowrap}
+.qshuffle:active{transform:translateY(3px)}
+
+/* ───────── apps ───────── */
+.apps-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.apps-head h2{font-size:28px;margin:0;letter-spacing:-.01em}
+.apps-head p{margin:0;font-size:19px;color:#64748B;font-weight:700}
+.apps{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(282px,1fr));gap:12px;align-content:start;padding:2px 2px 6px}
+.appcard{
+  display:flex;align-items:center;gap:12px;background:#fff;border:3px solid var(--line);border-radius:20px;
+  padding:10px 14px;text-decoration:none;color:var(--ink);min-height:78px;transition:border-color .12s,transform .06s;
+}
+.appcard:hover{border-color:var(--ink)}
+.appcard:active{transform:translateY(2px)}
+.appcard .ico{font-size:36px;line-height:1;flex:0 0 auto}
+.appcard b{display:block;font-size:21px;line-height:1.25;letter-spacing:-.01em;word-break:keep-all}
+.appcard small{display:block;font-size:15px;color:#64748B;font-weight:700;line-height:1.3;word-break:keep-all}
+.appcard .go{margin-left:auto;font-size:22px;color:#94A3B8;flex:0 0 auto}
+
+/* ───────── modal / toast / confetti ───────── */
+.overlay{position:fixed;inset:0;background:rgba(15,23,42,.74);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
+.overlay.show{display:flex}
+.modal{
+  background:var(--bg);border-radius:32px;padding:26px 40px 28px;max-width:940px;width:100%;
+  text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.45);animation:zoomin .25s ease-out;border:6px solid #FBBF24;
+}
+.modal.plain{border-color:var(--line);max-width:680px}
+.micon{font-size:clamp(56px,7vw,96px);line-height:1.1}
+.mwin{font-size:clamp(44px,6vw,84px);font-weight:900;letter-spacing:-.02em;line-height:1.15;color:var(--ink)}
+.wnames{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:10px 0 4px}
+.wname{
+  --c:#1D4ED8;background:var(--c);color:#fff;font-weight:900;font-size:clamp(32px,4.2vw,58px);
+  padding:6px 28px;border-radius:20px;line-height:1.25;word-break:keep-all;
+}
+.wscore{font-size:clamp(30px,3.4vw,46px);font-weight:900;color:var(--golddeep);font-variant-numeric:tabular-nums}
+.mmsg{font-size:clamp(20px,2vw,27px);font-weight:800;color:var(--sub);margin:8px 0 0;word-break:keep-all}
+.modal h2{font-size:clamp(30px,3.4vw,46px);margin:4px 0 8px}
+.modal p{font-size:clamp(20px,2vw,26px);font-weight:700;color:var(--sub);margin:0 0 6px;word-break:keep-all}
+.mrow{display:flex;gap:12px;justify-content:center;margin-top:18px;flex-wrap:wrap}
+.mrow .btn{font-size:clamp(22px,2.2vw,28px);min-height:62px;padding:10px 28px}
+
+#toast{
+  position:fixed;left:50%;bottom:34px;transform:translate(-50%,20px);background:#1E293B;color:#fff;
+  font-size:22px;font-weight:900;padding:12px 26px;border-radius:999px;opacity:0;pointer-events:none;
+  transition:opacity .2s,transform .2s;z-index:70;max-width:92vw;text-align:center;
+}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:60}
+#confetti i{position:absolute;top:-36px;border-radius:3px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(112vh) rotate(760deg)}}
+
+/* ───────── responsive: tablet / phone ───────── */
+@media (max-width: 980px), (orientation: portrait) and (max-width: 1100px){
+  body{overflow:auto}
+  #app{height:auto;min-height:100dvh}
+  main{overflow:visible}
+  header.top{display:grid;grid-template-columns:1fr auto;grid-template-areas:"brand mute" "tabs tabs";gap:6px 8px;padding:8px 10px}
+  .brand{grid-area:brand;font-size:20px;justify-content:flex-start}
+  .brand .cup{font-size:24px}
+  .mute{grid-area:mute;font-size:17px;padding:5px 12px;min-height:44px}
+  .tabs{grid-area:tabs;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .tab{font-size:16px;padding:6px 4px;min-height:46px;text-align:center}
+  .teams{grid-template-columns:repeat(2,minmax(0,1fr));flex:none}
+  .team{min-height:250px}
+  .score{font-size:clamp(64px,15vw,110px)}
+  .bottom{grid-template-columns:1fr}
+  .panel{flex-wrap:wrap;justify-content:center}
+  .tbtns{margin-left:0}
+  .qcard{min-height:340px}
+  .qmain{max-width:none}
+  .actionbar{flex-wrap:wrap}
+  .qshuffle{flex:1}
+  .appcard b{font-size:19px}
+}
+@media (max-width: 560px){
+  .teams{grid-template-columns:1fr}
+  .tab{font-size:15px;padding:6px 2px}
+  .snd{font-size:19px}
+}
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:.01ms !important;transition-duration:.01ms !important}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div class="brand"><span class="cup">🏆</span><span>어르신 레크리에이션</span></div>
+    <nav class="tabs" role="tablist" aria-label="화면 선택">
+      <button class="tab" role="tab" data-tab="score" id="tab-score">🏆 팀 점수판</button>
+      <button class="tab" role="tab" data-tab="quiz" id="tab-quiz">🎲 랜덤 퀴즈</button>
+      <button class="tab" role="tab" data-tab="apps" id="tab-apps">🔗 두뇌 앱 모음</button>
+    </nav>
+    <button class="mute" id="muteBtn" aria-pressed="false" title="효과음 켜기/끄기">🔊 소리</button>
+  </header>
+
+  <main>
+    <!-- ══════════ 1. 팀 점수판 ══════════ -->
+    <section class="page" id="page-score" role="tabpanel" aria-labelledby="tab-score">
+      <div class="bar">
+        <div class="bar-left">
+          <div class="seg" role="group" aria-label="팀 수 선택">
+            <button data-count="2">2팀</button>
+            <button data-count="3">3팀</button>
+            <button data-count="4">4팀</button>
+          </div>
+          <span class="hint">팀 이름을 누르면 이름을 바꿀 수 있어요</span>
+        </div>
+        <div class="actions">
+          <button class="btn gold" id="winBtn">🏆 최종 우승 발표</button>
+          <button class="btn light" id="resetBtn">↺ 점수 초기화</button>
+        </div>
+      </div>
+
+      <div class="teams" id="teams" aria-live="polite"></div>
+
+      <div class="bottom">
+        <div class="panel timer" id="timer">
+          <div class="presets" role="group" aria-label="타이머 시간 선택">
+            <button class="preset" data-sec="30">30초</button>
+            <button class="preset" data-sec="60">60초</button>
+            <button class="preset" data-sec="90">90초</button>
+          </div>
+          <div class="tdisp" id="tDisp" aria-live="off">01:00</div>
+          <div class="tbtns">
+            <button class="tbtn start" id="tStart">▶ 시작</button>
+            <button class="tbtn reset" id="tReset" title="타이머 초기화">↺</button>
+          </div>
+        </div>
+        <div class="panel sounds">
+          <button class="snd clap" data-sound="clap">👏 박수</button>
+          <button class="snd fan" data-sound="fanfare">🎉 팡파르</button>
+          <button class="snd ding" data-sound="ding">🔔 딩동댕</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ 2. 랜덤 퀴즈 ══════════ -->
+    <section class="page" id="page-quiz" role="tabpanel" aria-labelledby="tab-quiz">
+      <div class="quiztop">
+        <div class="cats" id="cats" role="group" aria-label="퀴즈 종류"></div>
+        <div class="remain" id="remain">남은 문제 <b>0</b> / 0</div>
+      </div>
+      <div class="qcard" id="qcard" aria-live="polite"></div>
+      <div class="actionbar">
+        <button class="qmain" id="qMain">🎲 문제 뽑기</button>
+        <button class="qshuffle" id="qSkip" hidden>⏭ 이 문제 넘기기</button>
+        <button class="qshuffle" id="qShuffle">🔄 다시 섞기</button>
+      </div>
+    </section>
+
+    <!-- ══════════ 3. 두뇌 앱 모음 ══════════ -->
+    <section class="page" id="page-apps" role="tabpanel" aria-labelledby="tab-apps">
+      <div class="apps-head">
+        <h2>🔗 함께 쓰는 두뇌 앱 모음</h2>
+        <p>누르면 새 창에서 열려요 · 모두 무료 · 설치 없이 바로 사용</p>
+      </div>
+      <div class="apps" id="apps">
+        <a class="appcard" href="https://thinkroad-song-ai-note.github.io/one-minute-make-ten/" target="_blank" rel="noopener">
+          <span class="ico">🔟</span><span><b>더하여 10</b><small>수 카드를 짝지어 10 만들기</small></span><span class="go">↗</span>
+        </a>
+        <a class="appcard" href="https://thinkroad-song-ai-note.github.io/one-minute-addition/" target="_blank" rel="noopener">
+          <span class="ico">➕</span><span><b>덧셈 두뇌 운동</b><small>1분 동안 즐겁게 더하기</small></span><span class="go">↗</span>
+        </a>
+        <a class="appcard" href="https://thinkroad-song-ai-note.github.io/one-minute-subtraction/" target="_blank" rel="noopener">
+          <span class="ico">➖</span><span><b>뺄셈 두뇌 운동</b><small>1분 동안 즐겁게 빼기</small></span><span class="go">↗</span>
+        </a>
+        <a class="appcard" href="https://thinkroad-song-ai-note.github.io/one-minute-choseong-quiz/" target="_blank" rel="noopener">
+          <span class="ico">🔤</span><span><b>초성 퀴즈</b><small>옛날 말·물건을 초성으로 맞히기</small></span><span class="go">↗</span>
+        </a>
+        <a class="appcard" href="https://thinkroad-song-ai-note.github.io/one-minute-proverb-quiz/" target="_blank" rel="noopener">
+          <span class="ico">📜</span><span><b>속담 이어 말하기</b><small>앞말을 듣고 뒷말 맞히기</small></span><span class="go">↗</span>
+        </a>
+        <a class="appcard" href="https://thinkroad-song-ai-note.github.io/one-minute-easy-sudoku/" target="_blank" rel="noopener">
+          <span class="ico">🧩</span><span><b>쉬운 스도쿠</b><small>큰 숫자로 하는 어르신용 스도쿠</small></span><span class="go">↗</span>
+        </a>
+        <a class="appcard" href="https://thinkroad-song-ai-note.github.io/one-minute-color-reaction/" target="_blank" rel="noopener">
+          <span class="ico">🌈</span><span><b>색깔·글자 반응</b><small>글자 뜻과 색을 보고 빠르게 누르기</small></span><span class="go">↗</span>
+        </a>
+        <a class="appcard" href="https://thinkroad-song-ai-note.github.io/one-minute-memory-match/" target="_blank" rel="noopener">
+          <span class="ico">🃏</span><span><b>추억 물건 짝</b><small>옛날 물건 그림 카드 짝 맞추기</small></span><span class="go">↗</span>
+        </a>
+        <a class="appcard" href="https://thinkroad-song-ai-note.github.io/one-minute-odd-one-out/" target="_blank" rel="noopener">
+          <span class="ico">🔍</span><span><b>다른 그림 찾기</b><small>여럿 중 하나만 다른 그림 찾기</small></span><span class="go">↗</span>
+        </a>
+        <a class="appcard" href="https://thinkroad-song-ai-note.github.io/one-minute-hidden-item/" target="_blank" rel="noopener">
+          <span class="ico">🕵️</span><span><b>숨은 그림 찾기</b><small>그림 속에 숨은 사물 찾아내기</small></span><span class="go">↗</span>
+        </a>
+        <a class="appcard" href="https://thinkroad-song-ai-note.github.io/one-minute-spot-diff/" target="_blank" rel="noopener">
+          <span class="ico">👀</span><span><b>틀린 그림 찾기</b><small>두 그림에서 다른 곳 찾기</small></span><span class="go">↗</span>
+        </a>
+        <a class="appcard" href="https://thinkroad-song-ai-note.github.io/one-minute-simon-order/" target="_blank" rel="noopener">
+          <span class="ico">🎵</span><span><b>순서 기억</b><small>순서대로 기억해 누르기</small></span><span class="go">↗</span>
+        </a>
+        <a class="appcard" href="https://thinkroad-song-ai-note.github.io/one-minute-clock-quiz/" target="_blank" rel="noopener">
+          <span class="ico">🕰️</span><span><b>시계 읽기</b><small>아날로그 시계 보고 시간 맞히기</small></span><span class="go">↗</span>
+        </a>
+        <a class="appcard" href="https://thinkroad-song-ai-note.github.io/one-minute-missing-item/" target="_blank" rel="noopener">
+          <span class="ico">🧺</span><span><b>사라진 물건</b><small>어느 물건이 사라졌을까요?</small></span><span class="go">↗</span>
+        </a>
+        <a class="appcard" href="https://thinkroad-song-ai-note.github.io/one-minute-word-chain/" target="_blank" rel="noopener">
+          <span class="ico">🗣️</span><span><b>끝말잇기</b><small>3글자 끝말잇기 놀이</small></span><span class="go">↗</span>
+        </a>
+        <a class="appcard" href="https://thinkroad-song-ai-note.github.io/one-minute-multiplication/" target="_blank" rel="noopener">
+          <span class="ico">✖️</span><span><b>곱셈 두뇌 운동</b><small>1분 동안 즐겁게 곱하기</small></span><span class="go">↗</span>
+        </a>
+        <a class="appcard" href="https://thinkroad-song-ai-note.github.io/one-minute-division/" target="_blank" rel="noopener">
+          <span class="ico">➗</span><span><b>나눗셈 두뇌 운동</b><small>1분 동안 즐겁게 나누기</small></span><span class="go">↗</span>
+        </a>
+        <a class="appcard" href="https://thinkroad-song-ai-note.github.io/one-minute-brain/" target="_blank" rel="noopener">
+          <span class="ico">🧠</span><span><b>1분 두뇌 운동 (전체)</b><small>두뇌 운동 앱 모두 모아 보기</small></span><span class="go">↗</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer>송스테이 창작 스튜디오 · 무료 나눔용</footer>
+</div>
+
+<!-- 퀴즈 데이터 (오프라인 내장) -->
+<script id="quiz-data" type="application/json">
+[
+{"cat":"ox","q":"세종대왕께서는 한글을 만드셨습니다.","a":"O","e":"한글은 1443년 세종대왕께서 만드셨어요.","recall":"한글을 처음 배우셨던 기억이 나세요?"},
+{"cat":"ox","q":"설날에는 떡국을 먹고 세배를 합니다.","a":"O","e":"설날 아침 떡국 한 그릇이면 한 살 더 먹는다고 했지요.","recall":"어르신 댁 설날 아침상에는 무엇이 올라왔나요?"},
+{"cat":"ox","q":"추석에는 송편을 빚어 먹습니다.","a":"O","e":"추석에는 한 해 농사에 감사하며 송편을 빚었어요.","recall":"송편 빚으실 때 어떤 모양을 가장 많이 만드셨나요?"},
+{"cat":"ox","q":"코스모스는 봄에 피는 꽃입니다.","a":"X","e":"코스모스는 높고 맑은 가을 하늘 아래 피어요.","recall":"가을길에 코스모스 보시면 떠오르는 옛 노래가 있나요?"},
+{"cat":"ox","q":"문어는 다리가 여덟 개입니다.","a":"O","e":"문어는 다리가 여덟 개라 팔초어라고도 불렸어요.","recall":"문어를 가장 맛있게 드셨던 음식은 무엇인가요?"},
+{"cat":"ox","q":"거북이는 토끼보다 빨리 달립니다.","a":"X","e":"토끼가 훨씬 빠르지요. 그래서 토끼와 거북이 이야기가 있답니다.","recall":"옛날에 즐겨 듣던 전래동화는 무엇이었나요?"},
+{"cat":"ox","q":"우리나라 화폐의 단위는 원입니다.","a":"O","e":"예전에는 환을 쓰기도 했어요.","recall":"처음 월급이나 용돈을 받으셨던 날이 기억나세요?"},
+{"cat":"ox","q":"자전거는 두 바퀴로 달립니다.","a":"O","e":"두 바퀴로 균형을 잡고 달리는 탈것이지요.","recall":"어르신께서 처음 타 보신 탈것은 무엇이었나요?"},
+{"cat":"ox","q":"겨울에 김장을 담글 때 가장 많이 쓰는 채소는 배추입니다.","a":"O","e":"배추에 무와 고춧가루를 넣고 버무려 김장을 담갔지요.","recall":"김장 담그던 날, 온 식구가 모이던 기억이 나세요?"},
+{"cat":"ox","q":"참외는 겨울에 가장 맛있습니다.","a":"X","e":"참외는 무더운 여름에 가장 달고 맛있어요.","recall":"여름에 가장 즐겨 드시던 과일은 무엇인가요?"},
+{"cat":"ox","q":"이순신 장군께서는 거북선을 이끌고 나라를 지키셨습니다.","a":"O","e":"거북선은 임진왜란 때 큰 힘을 발휘했어요.","recall":"어릴 때 이순신 장군 이야기를 어디서 들으셨나요?"},
+{"cat":"ox","q":"우리는 8월 15일 광복절에 태극기를 답니다.","a":"O","e":"1945년 8월 15일, 나라를 되찾은 날이에요.","recall":"광복절 하면 어떤 장면이 가장 먼저 떠오르세요?"},
+{"cat":"ox","q":"대한민국의 수도는 부산입니다.","a":"X","e":"대한민국의 수도는 서울이에요.","recall":"처음 서울에 올라가 보셨던 때가 기억나세요?"},
+{"cat":"ox","q":"연필로 쓴 글씨는 지우개로 지울 수 있습니다.","a":"O","e":"볼펜 글씨와 달리 연필 글씨는 지우개로 지울 수 있어요.","recall":"학교 다닐 때 가장 좋아하셨던 과목은 무엇이었나요?"},
+
+{"cat":"choseong","c":"ㄱㅁㅅ","q":"부엌 아궁이에 걸고 밥을 지어 먹던 쇠로 된 솥","a":"가마솥","recall":"가마솥에 눌은밥 긁어 먹던 기억이 나세요?"},
+{"cat":"choseong","c":"ㅈㄷㄷ","q":"간장, 된장 독을 가지런히 놓아두었던 마당 한쪽","a":"장독대","recall":"어르신 댁 장독대에는 어떤 독이 있었나요?"},
+{"cat":"choseong","c":"ㅇㄱㅇ","q":"부뚜막 아래, 불을 넣어 때던 구멍","a":"아궁이","recall":"아궁이에 불을 지펴 본 기억이 있으신가요?"},
+{"cat":"choseong","c":"ㅁㄷ","q":"콩을 갈아 두부를 만들던 돌로 된 기구","a":"맷돌","recall":"맷돌 돌리던 소리가 기억나세요?"},
+{"cat":"choseong","c":"ㅅㅋㄹ","q":"대나무로 엮어 시장에서 채소를 담아 오던 바구니","a":"소쿠리","recall":"장 보러 갈 때 소쿠리에 무엇을 담아 오셨나요?"},
+{"cat":"choseong","c":"ㅎㄹㅂ","q":"기름을 넣어 깜깜한 밤을 밝히던 작은 불","a":"호롱불","recall":"호롱불 대신 지금은 무엇을 켜고 지내시나요?"},
+{"cat":"choseong","c":"ㅈㅂㅌ","q":"천을 이어서 옷을 지어 주던 발판 달린 기계","a":"재봉틀","recall":"어머니께서 재봉틀 앞에 앉으시던 모습이 생각나세요?"},
+{"cat":"choseong","c":"ㄹㄷㅇ","q":"노래도 나오고 뉴스도 들려주던, 소리만 나는 상자","a":"라디오","recall":"예전에 즐겨 듣던 라디오 프로그램이 있으셨나요?"},
+{"cat":"choseong","c":"ㄷㄱㄴ","q":"설탕에 소다를 넣고 국자에 달군 뒤 굳혀 먹던 추억의 간식","a":"달고나","recall":"달고나 뽑기에서 꽃 모양 한 번 성공해 보셨나요?"},
+{"cat":"choseong","c":"ㅇㅇㄴㅂ","q":"가볍고 은빛이 나는, 라면을 끓여 먹던 냄비","a":"양은냄비","recall":"양은냄비에 끓여 먹던 가장 맛있는 음식은요?"},
+{"cat":"choseong","c":"ㅆㅁ","q":"눈 덮인 언덕에서 올라가 타고 내려오던 것","a":"썰매","recall":"겨울에 썰매 타고 놀던 동무가 생각나세요?"},
+{"cat":"choseong","c":"ㅍㅇ","q":"끈을 감아 힘껏 돌리던 쫄쫄이 장난감","a":"팽이","recall":"어릴 때 팽이치기와 제기차기, 어느 쪽을 잘하셨나요?"},
+{"cat":"choseong","c":"ㅇㅁ","q":"마을 사람들이 두레박으로 물을 길어 올리던 곳","a":"우물","recall":"우물에서 길어 올린 물 맛은 어떠셨나요?"},
+{"cat":"choseong","c":"ㅇㅈㅅ","q":"엿이여 하고 소리치며 가위로 엿을 잘라 주던 분","a":"엿장수","recall":"엿장수 아저씨 가위 소리 기억나세요?"},
+{"cat":"choseong","c":"ㅂㄹㅂ","q":"쌀이 귀하던 시절, 보리로 지어 든든하게 먹던 밥","a":"보리밥","recall":"보리밥에 어떤 나물을 비벼 드셨나요?"},
+
+{"cat":"proverb","q":"가는 말이 고와야 ______","a":"오는 말이 곱다","e":"내가 남에게 고운 말을 해야 남도 나에게 좋은 말을 해요.","recall":"어르신께서 자주 쓰시는 고운 말 한마디를 들려주세요."},
+{"cat":"proverb","q":"티끌 모아 ______","a":"태산","e":"작은 것도 모이고 모이면 큰 산이 된다는 뜻이에요.","recall":"아껴서 모으신 것 중에 가장 뿌듯한 것은 무엇인가요?"},
+{"cat":"proverb","q":"백지장도 맞들면 ______","a":"낫다","e":"아무리 쉬운 일도 여럿이 함께하면 더 쉽다는 뜻이에요.","recall":"이웃과 함께 힘을 모아 해낸 일이 생각나세요?"},
+{"cat":"proverb","q":"호랑이도 제 말 하면 ______","a":"온다","e":"남의 이야기를 함부로 하면 안 된다는 뜻이지요.","recall":"어릴 때 들으신 호랑이 이야기가 있나요?"},
+{"cat":"proverb","q":"천 리 길도 ______","a":"한 걸음부터","e":"큰일도 작은 일부터 차근차근 해야 한다는 뜻이에요.","recall":"오늘 하루 천천히 해 보고 싶은 일이 있으신가요?"},
+{"cat":"proverb","q":"열 번 찍어 ______","a":"안 넘어가는 나무 없다","e":"끈기 있게 하면 결국 이루어 낸다는 뜻이에요.","recall":"여러 번 해서 마침내 해내신 일이 있으신가요?"},
+{"cat":"proverb","q":"고래 싸움에 ______","a":"새우 등 터진다","e":"힘센 이들이 싸우면 약한 사람이 다친다는 뜻이에요.","recall":"시장에서 물건값 흥정하던 기억이 나세요?"},
+{"cat":"proverb","q":"돌다리도 두들겨 보고 ______","a":"건너라","e":"잘 아는 일도 다시 한번 조심하라는 뜻이에요.","recall":"살면서 조심하면 틀림없다고 하신 어른이 계셨나요?"},
+{"cat":"proverb","q":"세 살 버릇 ______","a":"여든까지 간다","e":"어릴 때 몸에 밴 습관은 늙어서도 고치기 어렵다는 뜻이에요.","recall":"어릴 때부터 지금까지 이어 온 버릇이나 습관이 있으신가요?"},
+{"cat":"proverb","q":"소 잃고 ______","a":"외양간 고친다","e":"일이 잘못된 뒤에야 뒤늦게 대비한다는 뜻이에요.","recall":"늦게라도 고쳐서 다행이었던 일이 있으신가요?"},
+{"cat":"proverb","q":"빈 수레가 ______","a":"요란하다","e":"실속 없는 사람이 오히려 떠든다는 뜻이에요.","recall":"조용하지만 속이 꽉 찬 어른이 떠오르시나요?"},
+{"cat":"proverb","q":"서당 개 삼 년이면 ______","a":"풍월을 읊는다","e":"오래 곁에 있으면 자연히 배운다는 뜻이에요.","recall":"오래 다니시던 곳에서 저절로 익히신 것이 있으신가요?"},
+{"cat":"proverb","q":"말 한마디에 ______","a":"천 냥 빚도 갚는다","e":"좋은 말 한마디가 큰 힘이 된다는 뜻이에요.","recall":"평생 기억에 남는 고마운 말 한마디가 있으신가요?"},
+{"cat":"proverb","q":"하늘이 무너져도 ______","a":"솟아날 구멍이 있다","e":"아무리 힘든 일도 빠져나갈 길이 있다는 뜻이에요.","recall":"힘든 일을 지혜롭게 넘기신 이야기 들려주세요."},
+
+{"cat":"daily","q":"설날 아침에 끓여 먹는 국은 무엇일까요?","a":"떡국","e":"둥근 떡은 한 해의 풍요와 새해를 뜻해요.","recall":"떡국에 계란 고명 올려 드시던 어머니의 손맛이 생각나세요?"},
+{"cat":"daily","q":"송편을 찔 때 시루 밑에 깔아 고소한 향을 내는 것은?","a":"솔잎","e":"솔잎 향이 스며든 송편이 참 고소했지요.","recall":"송편을 시루에 쪄 내던 김이 기억나세요?"},
+{"cat":"daily","q":"한복을 입을 때 남자분들은 저고리와 함께 아래에 입는 옷은?","a":"바지","e":"여자분들은 저고리와 치마를 입었지요.","recall":"설날 새 한복 입고 동네 어른께 세배 가던 기억이 나세요?"},
+{"cat":"daily","q":"단오에 머리를 감으면 한 해 동안 머리카락이 잘 빠지지 않는다고 해서 감던 물은?","a":"창포물","e":"창포 뿌리를 우려낸 향긋한 물이었어요.","recall":"어릴 때 단오에 무엇을 하며 놀았나요?"},
+{"cat":"daily","q":"동지에 팥을 넣어 끓여 먹은 죽은 무엇일까요?","a":"팥죽","e":"새알심을 넣은 팥죽 한 그릇이면 겨울도 든든했어요.","recall":"팥죽에 새알심은 몇 개나 드셨나요?"},
+{"cat":"daily","q":"간장과 된장을 담글 때 콩을 삶아 띄워 만드는 덩어리는?","a":"메주","e":"메주를 띄워 간장과 된장을 함께 담갔어요.","recall":"메주 띄우던 집집마다 냄새가 기억나세요?"},
+{"cat":"daily","q":"24절기 가운데 낮이 가장 긴 날은?","a":"하지","e":"이날을 지나면 차츰 밤이 길어지지요.","recall":"여름 낮이 길던 시절, 해 질 녘에 무엇을 하셨나요?"},
+{"cat":"daily","q":"24절기 가운데 밤이 가장 긴 날은?","a":"동지","e":"동지에는 팥죽을 나눠 먹으며 복을 빌었어요.","recall":"동짓날 긴 밤에 가족과 무엇을 하며 지내셨나요?"},
+{"cat":"daily","q":"여름철 더위를 이기려 닭과 인삼을 넣고 끓인 보양식은?","a":"삼계탕","e":"복날에 먹던 대표적인 여름 보양식이지요.","recall":"복날에 드셨던 보양식 중 기억나는 음식은요?"},
+{"cat":"daily","q":"설날에 새로 장만해 입던 옷을 부르는 말은?","a":"설빔","e":"설빔을 입으면 한 해 운이 좋다고 여겼어요.","recall":"어릴 때 설빔으로 받은 옷 중 가장 좋았던 옷은요?"},
+{"cat":"daily","q":"곡식을 찧거나 빻을 때 쓰던, 돌로 된 우리 옛 부엌 기구는?","a":"절구","e":"절구에 떡을 쳐서 만든 인절미가 참 맛있었지요.","recall":"절구공이에 떡 치던 쿵쿵 소리가 생각나세요?"},
+{"cat":"daily","q":"전화가 귀하던 시절, 동네 가게에 두고 동전을 넣어 쓰던 전화는?","a":"공중전화","e":"멀리 계신 가족에게 전화 한 통 걸려면 한참을 헤아렸지요.","recall":"가장 기다리던 전화는 누구에게서 왔나요?"},
+{"cat":"daily","q":"8월 15일 광복을 맞은 해는 몇 년일까요?","a":"1945년","e":"한국전쟁이 일어난 해는 1950년이에요.","recall":"광복 소식을 들었던 어른들의 이야기를 들어 보셨나요?"},
+{"cat":"daily","q":"6·25 전쟁이 멈추고 휴전 협정이 맺어진 해는 몇 년일까요?","a":"1953년","e":"지금도 6월 25일은 나라를 생각하는 날로 기억합니다.","recall":"전쟁을 겪으신 어르신의 이야기를 자손께 들려주고 싶으세요?"},
+{"cat":"daily","q":"생일날 미역국을 먹으며 수고를 기리는 분은?","a":"어머니","e":"아이를 낳은 어머니의 수고에 감사하는 뜻이 담겼어요.","recall":"생일날 어머니께서 해 주신 음식 중 가장 생각나는 것은요?"}
+]
+</script>
+
+<div class="overlay" id="overlay" aria-hidden="true">
+  <div id="confetti"></div>
+  <div class="modal" id="modal" role="dialog" aria-modal="true"></div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ══════════ 데이터 ══════════ */
+const QUIZ = JSON.parse(document.getElementById('quiz-data').textContent);
+const SLOTS = [
+  {key:'blue',  def:'청팀',   c:'#1D4ED8'},
+  {key:'red',   def:'백팀',   c:'#DC2626'},
+  {key:'green', def:'사랑팀', c:'#047857'},
+  {key:'amber', def:'행복팀', c:'#B45309'}
+];
+const CATS = {
+  ox:      {label:'O·X 퀴즈',      icon:'⭕', color:'#0E7490'},
+  choseong:{label:'초성 퀴즈',      icon:'🔤', color:'#6D28D9'},
+  proverb: {label:'속담 이어 말하기', icon:'📜', color:'#B45309'},
+  daily:   {label:'추억 생활 상식',  icon:'🏡', color:'#047857'}
+};
+const CAT_ORDER = ['ox','choseong','proverb','daily'];
+const LS_KEY = 'sr-recreation-board-v1';
+
+function esc(s){return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function $(id){return document.getElementById(id);}
+
+function freshState(){
+  return {
+    count:2, tab:'score', muted:false, timerDur:60,
+    teams: SLOTS.map(s=>({name:s.def, score:0})),
+    quiz:{filter:'all', deck:null, current:null, revealed:false}
+  };
+}
+function loadState(){
+  const base = freshState();
+  try{
+    const raw = localStorage.getItem(LS_KEY);
+    if(!raw) return base;
+    const d = JSON.parse(raw);
+    if(!d || typeof d!=='object') return base;
+    if([2,3,4].includes(d.count)) base.count = d.count;
+    if(['score','quiz','apps'].includes(d.tab)) base.tab = d.tab;
+    base.muted = !!d.muted;
+    if([30,60,90].includes(d.timerDur)) base.timerDur = d.timerDur;
+    if(Array.isArray(d.teams)){
+      SLOTS.forEach((s,i)=>{
+        const t = d.teams[i];
+        base.teams[i] = {
+          name: (t && typeof t.name==='string' && t.name.trim()) ? t.name.slice(0,12) : s.def,
+          score: (t && Number.isFinite(t.score)) ? Math.max(0, Math.floor(t.score)) : 0
+        };
+      });
+    }
+    const q = d.quiz;
+    if(q && typeof q==='object'){
+      const f = (q.filter==='all' || CATS[q.filter]) ? q.filter : 'all';
+      const validIds = ids => Array.isArray(ids) && ids.every(i=>Number.isInteger(i) && i>=0 && i<QUIZ.length) && ids.every(i=> f==='all' || QUIZ[i].cat===f);
+      base.quiz.filter = f;
+      base.quiz.deck = validIds(q.deck) ? q.deck.slice() : null;
+      base.quiz.current = (Number.isInteger(q.current) && q.current>=0 && q.current<QUIZ.length && (f==='all'||QUIZ[q.current].cat===f)) ? q.current : null;
+      base.quiz.revealed = !!q.revealed && base.quiz.current!==null;
+      if(base.quiz.deck && base.quiz.current!==null && base.quiz.deck.includes(base.quiz.current)) base.quiz.current = null;
+    }
+  }catch(e){ /* 저장값이 깨졌으면 기본값으로 시작 */ }
+  return base;
+}
+let S = loadState();
+function save(){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }catch(e){}
+}
+
+/* ══════════ 효과음 (Web Audio API 내장) ══════════ */
+let AC = null;
+function audio(){
+  if(!AC){
+    const C = window.AudioContext || window.webkitAudioContext;
+    if(!C) return null;
+    AC = new C();
+  }
+  if(AC.state === 'suspended') AC.resume();
+  return AC;
+}
+function tone(freq, when, dur, type, vol, slideTo){
+  const a = audio(); if(!a) return;
+  const o = a.createOscillator(), g = a.createGain();
+  o.type = type || 'sine';
+  o.frequency.setValueAtTime(freq, when);
+  if(slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, when + dur);
+  g.gain.setValueAtTime(0.0001, when);
+  g.gain.exponentialRampToValueAtTime(vol, when + 0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+  o.connect(g); g.connect(a.destination);
+  o.start(when); o.stop(when + dur + 0.05);
+}
+function sDing(){
+  if(S.muted) return; const a = audio(); if(!a) return; const t = a.currentTime + 0.02;
+  [[784, 0, 0.55], [659.25, 0.26, 0.6], [1046.5, 0.52, 0.95]].forEach(([f,o,d])=>{
+    tone(f, t+o, d, 'sine', 0.32);
+    tone(f*2, t+o, d*0.55, 'sine', 0.07);
+    tone(f*3.01, t+o, d*0.28, 'sine', 0.025);
+  });
+}
+function sClap(){
+  if(S.muted) return; const a = audio(); if(!a) return; const t0 = a.currentTime + 0.02;
+  const len = Math.floor(a.sampleRate * 0.06);
+  const buf = a.createBuffer(1, len, a.sampleRate);
+  const d = buf.getChannelData(0);
+  for(let i=0;i<len;i++) d[i] = (Math.random()*2-1) * Math.pow(1 - i/len, 2.2);
+  let t = t0; const end = t0 + 2.5;
+  while(t < end){
+    const count = 1 + Math.floor(Math.random()*3);
+    for(let k=0;k<count;k++){
+      const when = t + Math.random()*0.03;
+      const src = a.createBufferSource(); src.buffer = buf;
+      const bp = a.createBiquadFilter(); bp.type = 'bandpass';
+      bp.frequency.value = 900 + Math.random()*1500; bp.Q.value = 0.9;
+      const g = a.createGain();
+      g.gain.setValueAtTime(0.10 + Math.random()*0.14, when);
+      g.gain.exponentialRampToValueAtTime(0.0001, when + 0.05 + Math.random()*0.035);
+      src.connect(bp); bp.connect(g); g.connect(a.destination);
+      src.start(when);
+    }
+    t += 0.05 + Math.random()*0.06;
+  }
+}
+function sFanfare(){
+  if(S.muted) return; const a = audio(); if(!a) return; const t = a.currentTime + 0.03;
+  const seq = [[523.25,0,0.14],[659.25,0.14,0.14],[783.99,0.28,0.14],[1046.5,0.42,0.2],[783.99,0.64,0.12],[1046.5,0.78,0.55]];
+  seq.forEach(([f,o,d])=>{ tone(f, t+o, d, 'triangle', 0.3); tone(f/2, t+o, d, 'sine', 0.12); });
+  [1318.5, 1568].forEach(f=>tone(f, t+0.78, 0.55, 'triangle', 0.12));
+}
+function sAlarm(){
+  if(S.muted) return; const a = audio(); if(!a) return; const t = a.currentTime + 0.02;
+  for(let r=0;r<3;r++){
+    [0, 0.22, 0.44].forEach(o=>tone(880, t + r*0.82 + o, 0.14, 'square', 0.16));
+  }
+}
+function sTick(){ if(S.muted) return; const a = audio(); if(!a) return; tone(540, a.currentTime, 0.035, 'square', 0.05); }
+function sBlip(){ if(S.muted) return; const a = audio(); if(!a) return; const t = a.currentTime;
+  tone(659.25, t, 0.09, 'sine', 0.2); tone(987.77, t+0.07, 0.16, 'sine', 0.22); }
+function sSoft(){ if(S.muted) return; const a = audio(); if(!a) return; tone(440, a.currentTime, 0.06, 'sine', 0.12); }
+
+/* ══════════ 토스트 ══════════ */
+let toastTimer = null;
+function toast(msg){
+  const el = $('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>el.classList.remove('show'), 2200);
+}
+
+/* ══════════ 탭 ══════════ */
+function setTab(name){
+  if(!['score','quiz','apps'].includes(name)) name = 'score';
+  S.tab = name; save();
+  document.querySelectorAll('.tab').forEach(b=>{
+    const on = b.dataset.tab === name;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active', p.id === 'page-' + name));
+  if(name === 'quiz'){ renderQuiz(); }
+  if(name === 'score'){ updateCrowns(); }
+}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click', ()=>{
+  if(rolling) return;
+  setTab(b.dataset.tab);
+}));
+
+/* ══════════ 음소거 ══════════ */
+function renderMute(){
+  const b = $('muteBtn');
+  b.textContent = S.muted ? '🔇 꺼짐' : '🔊 소리';
+  b.classList.toggle('off', S.muted);
+  b.setAttribute('aria-pressed', S.muted ? 'true' : 'false');
+  b.title = S.muted ? '효과음이 꺼져 있어요. 눌러서 켜기' : '눌러서 효과음 끄기';
+}
+$('muteBtn').addEventListener('click', ()=>{
+  S.muted = !S.muted; save(); renderMute();
+  if(!S.muted) sSoft();
+  toast(S.muted ? '🔇 효과음을 껐어요' : '🔊 효과음을 켰어요');
+});
+
+/* ══════════ 1. 팀 점수판 ══════════ */
+const teamsEl = $('teams');
+
+function renderTeams(){
+  teamsEl.style.setProperty('--n', S.count);
+  let html = '';
+  for(let i=0;i<S.count;i++){
+    const s = SLOTS[i], t = S.teams[i];
+    html += `
+    <article class="team" data-i="${i}" style="--c:${s.c}">
+      <div class="band">
+        <span class="crown" aria-hidden="true">👑</span>
+        <input class="tname" value="${esc(t.name)}" maxlength="12" aria-label="${esc(s.def)} 이름 (눌러서 수정)" title="눌러서 팀 이름을 바꿀 수 있어요">
+        <span class="rank" aria-hidden="true">1등</span>
+      </div>
+      <div class="body"><div class="score" aria-live="polite">${t.score}</div></div>
+      <div class="pts">
+        <button class="p1" data-d="1" aria-label="${esc(t.name)} 1점 더하기">+1</button>
+        <button class="p5" data-d="5" aria-label="${esc(t.name)} 5점 더하기">+5</button>
+        <button class="pm" data-d="-1" aria-label="${esc(t.name)} 1점 빼기">-1</button>
+      </div>
+    </article>`;
+  }
+  teamsEl.innerHTML = html;
+  updateCrowns();
+  renderCountSeg();
+}
+function renderCountSeg(){
+  document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on', +b.dataset.count === S.count));
+}
+function updateCrowns(){
+  const active = S.teams.slice(0, S.count);
+  const max = Math.max.apply(null, active.map(t=>t.score));
+  teamsEl.querySelectorAll('.team').forEach((card, i)=>{
+    card.classList.toggle('leader', max > 0 && S.teams[i].score === max);
+  });
+}
+function changeScore(i, d, opts){
+  const before = S.teams[i].score;
+  const after = Math.max(0, before + d);
+  S.teams[i].score = after;
+  save();
+  const card = teamsEl.querySelector('.team[data-i="' + i + '"]');
+  if(card){
+    const sc = card.querySelector('.score');
+    sc.textContent = after;
+    sc.classList.remove('pop','dip');
+    void sc.offsetWidth;
+    sc.classList.add(d > 0 ? 'pop' : 'dip');
+  }
+  updateCrowns();
+  return after;
+}
+
+teamsEl.addEventListener('click', e=>{
+  const btn = e.target.closest('.pts button');
+  if(!btn) return;
+  const card = btn.closest('.team');
+  const i = +card.dataset.i;
+  const d = +btn.dataset.d;
+  const before = S.teams[i].score;
+  const after = changeScore(i, d);
+  if(after !== before) sBlip();
+  if(d < 0 && before === 0) toast('점수는 0점 아래로 내려가지 않아요');
+  else if(d > 0) toast(`${S.teams[i].name} +${d}점! (지금 ${after}점)`);
+  else toast(`${S.teams[i].name} -1점 (지금 ${after}점)`);
+});
+teamsEl.addEventListener('input', e=>{
+  if(!e.target.classList.contains('tname')) return;
+  const i = +e.target.closest('.team').dataset.i;
+  S.teams[i].name = e.target.value.slice(0,12);
+  save();
+});
+teamsEl.addEventListener('focusin', e=>{
+  if(e.target.classList.contains('tname')) e.target.select();
+});
+teamsEl.addEventListener('blur', e=>{
+  if(!e.target.classList.contains('tname')) return;
+  const i = +e.target.closest('.team').dataset.i;
+  const v = e.target.value.trim();
+  if(!v){ S.teams[i].name = SLOTS[i].def; e.target.value = SLOTS[i].def; save(); }
+  else { S.teams[i].name = v; save(); }
+}, true);
+
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click', ()=>{
+  const n = +b.dataset.count;
+  if(n === S.count) return;
+  S.count = n; save();
+  renderTeams(); sSoft();
+  toast(n + '팀으로 바꿨어요. ' + (n===4 ? '청팀·백팀·사랑팀·행복팀' : n===3 ? '청팀·백팀·사랑팀' : '청팀·백팀'));
+}));
+
+/* ── 모달 ── */
+const overlay = $('overlay'), modal = $('modal'), confettiBox = $('confetti');
+let modalCloseCb = null;
+function openModal(html, cls){
+  modal.className = 'modal' + (cls ? ' ' + cls : '');
+  modal.innerHTML = html;
+  overlay.classList.add('show');
+  overlay.setAttribute('aria-hidden','false');
+}
+function closeModal(){
+  overlay.classList.remove('show');
+  overlay.setAttribute('aria-hidden','true');
+  modal.innerHTML = '';
+  confettiBox.innerHTML = '';
+  modalCloseCb = null;
+}
+overlay.addEventListener('click', e=>{
+  if(e.target === overlay) closeModal();
+});
+modal.addEventListener('click', e=>{
+  const b = e.target.closest('button');
+  if(!b) return;
+  if(b.hasAttribute('data-close')){ closeModal(); return; }
+  if(b.hasAttribute('data-fanfare')){ sFanfare(); confetti(); return; }
+  if(b.hasAttribute('data-reset-yes')){
+    S.teams.forEach(t=>t.score = 0); save();
+    renderTeams(); closeModal(); sSoft();
+    toast('모든 팀의 점수를 0으로 되돌렸어요');
+    if(S.tab==='quiz') renderQuiz();
+  }
+});
+function confetti(){
+  confettiBox.innerHTML = '';
+  const colors = ['#1D4ED8','#DC2626','#047857','#B45309','#F59E0B','#7C3AED','#DB2777','#0E7490'];
+  for(let i=0;i<80;i++){
+    const p = document.createElement('i');
+    p.style.left = (Math.random()*100) + '%';
+    p.style.background = colors[i % colors.length];
+    p.style.width = (8 + Math.random()*9) + 'px';
+    p.style.height = (12 + Math.random()*12) + 'px';
+    p.style.animationDelay = (Math.random()*0.9) + 's';
+    p.style.animationDuration = (2.2 + Math.random()*2.2) + 's';
+    confettiBox.appendChild(p);
+  }
+  setTimeout(()=>{ if(!overlay.classList.contains('show')) confettiBox.innerHTML = ''; }, 5200);
+}
+
+$('winBtn').addEventListener('click', ()=>{
+  const active = [];
+  for(let i=0;i<S.count;i++) active.push({i, name:S.teams[i].name, score:S.teams[i].score});
+  const max = Math.max.apply(null, active.map(t=>t.score));
+  if(max <= 0){
+    sSoft();
+    openModal(`
+      <div class="micon">🤔</div>
+      <h2>아직 점수가 없어요</h2>
+      <p>팀 점수를 매긴 뒤에 우승을 발표해요.</p>
+      <div class="mrow"><button class="btn light" data-close>확인</button></div>
+    `, 'plain');
+    return;
+  }
+  const winners = active.filter(t=>t.score === max);
+  const tie = winners.length > 1;
+  const names = winners.map(w=>`<span class="wname" style="--c:${SLOTS[w.i].c}">${esc(w.name)}</span>`).join('');
+  const msg = tie
+    ? '멋진 승부였어요! 모두 함께 큰 박수를 보내요.'
+    : '축하합니다! 오늘 최고의 팀은 ' + esc(winners[0].name) + '입니다.';
+  openModal(`
+    <div class="micon">🏆</div>
+    <div class="mwin">${tie ? '공동 우승!' : '우승!'}</div>
+    <div class="wnames">${names}</div>
+    <div class="wscore">${max}점</div>
+    <p class="mmsg">${msg}</p>
+    <div class="mrow">
+      <button class="btn gold" data-fanfare>🎉 다시 축하하기</button>
+      <button class="btn light" data-close>닫기</button>
+    </div>
+  `);
+  confetti();
+  sFanfare();
+});
+
+$('resetBtn').addEventListener('click', ()=>{
+  sSoft();
+  openModal(`
+    <div class="micon">↺</div>
+    <h2>점수 초기화</h2>
+    <p>모든 팀의 점수를 0으로 되돌릴까요?<br>팀 이름은 그대로 남아요.</p>
+    <div class="mrow">
+      <button class="btn light" data-close>취소</button>
+      <button class="btn danger" data-reset-yes>모두 0점으로 초기화</button>
+    </div>
+  `, 'plain');
+});
+
+/* ── 타이머 ── */
+const timer = {dur:S.timerDur, remain:S.timerDur, running:false, endsAt:0, intId:null, done:false};
+function fmt(sec){
+  sec = Math.max(0, Math.ceil(sec - 0.001));
+  return String(Math.floor(sec/60)).padStart(2,'0') + ':' + String(sec%60).padStart(2,'0');
+}
+function tRender(){
+  const disp = $('tDisp');
+  disp.textContent = timer.done ? '종료!' : fmt(timer.remain);
+  disp.classList.toggle('done', timer.done);
+  $('timer').classList.toggle('done', timer.done);
+  const sb = $('tStart');
+  if(timer.running) sb.textContent = '⏸ 일시정지';
+  else if(timer.done) sb.textContent = '▶ 다시 시작';
+  else if(timer.remain < timer.dur - 0.01) sb.textContent = '▶ 이어서';
+  else sb.textContent = '▶ 시작';
+  document.querySelectorAll('.preset').forEach(b=>b.classList.toggle('on', +b.dataset.sec === timer.dur));
+}
+function tStart(){
+  if(timer.running) return;
+  if(timer.done || timer.remain <= 0.05){ timer.remain = timer.dur; timer.done = false; }
+  timer.running = true;
+  timer.endsAt = Date.now() + timer.remain * 1000;
+  clearInterval(timer.intId);
+  timer.intId = setInterval(tTick, 100);
+  tRender();
+  sSoft();
+}
+function tTick(){
+  if(!timer.running) return;
+  const left = (timer.endsAt - Date.now()) / 1000;
+  if(left <= 0){
+    timer.running = false; timer.remain = 0; timer.done = true;
+    clearInterval(timer.intId);
+    tRender();
+    sAlarm();
+    return;
+  }
+  timer.remain = left;
+  tRender();
+}
+function tPause(){
+  if(!timer.running) return;
+  timer.remain = Math.max(0, (timer.endsAt - Date.now()) / 1000);
+  timer.running = false;
+  clearInterval(timer.intId);
+  tRender();
+  sSoft();
+}
+function tReset(){
+  timer.running = false;
+  clearInterval(timer.intId);
+  timer.remain = timer.dur;
+  timer.done = false;
+  tRender();
+}
+$('tStart').addEventListener('click', ()=>{ if(timer.running) tPause(); else tStart(); });
+$('tReset').addEventListener('click', ()=>{ tReset(); sSoft(); });
+document.querySelectorAll('.preset').forEach(b=>b.addEventListener('click', ()=>{
+  timer.dur = +b.dataset.sec; timer.done = false;
+  S.timerDur = timer.dur; save();
+  tReset(); sSoft();
+}));
+
+/* ── 효과음 버튼 ── */
+document.querySelectorAll('.snd').forEach(b=>b.addEventListener('click', ()=>{
+  const kind = b.dataset.sound;
+  if(S.muted){ toast('🔇 소리가 꺼져 있어요. 오른쪽 위 소리 버튼을 눌러 주세요.'); return; }
+  if(kind === 'clap') sClap();
+  else if(kind === 'fanfare') sFanfare();
+  else if(kind === 'ding') sDing();
+}));
+
+/* ══════════ 2. 랜덤 퀴즈 ══════════ */
+const qcard = $('qcard'), qMain = $('qMain'), qSkip = $('qSkip'), qShuffle = $('qShuffle');
+let rolling = false;
+
+function filterIds(filter){
+  const ids = [];
+  QUIZ.forEach((q,i)=>{ if(filter === 'all' || q.cat === filter) ids.push(i); });
+  return ids;
+}
+function shuffle(arr){
+  for(let i=arr.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); const t = arr[i]; arr[i] = arr[j]; arr[j] = t; }
+  return arr;
+}
+function buildDeck(filter){ return shuffle(filterIds(filter)); }
+const filterLabel = f => f === 'all' ? '전체 문제' : CATS[f].label;
+
+function renderCats(){
+  const wrap = $('cats');
+  let html = `<button class="cat${S.quiz.filter==='all'?' on':''}" data-f="all">🎲 전체</button>`;
+  CAT_ORDER.forEach(k=>{
+    html += `<button class="cat${S.quiz.filter===k?' on':''}" data-f="${k}">${CATS[k].icon} ${CATS[k].label}</button>`;
+  });
+  wrap.innerHTML = html;
+}
+$('cats').addEventListener('click', e=>{
+  const b = e.target.closest('.cat');
+  if(!b || rolling) return;
+  const f = b.dataset.f;
+  if(f === S.quiz.filter) return;
+  S.quiz = {filter:f, deck: buildDeck(f), current:null, revealed:false};
+  save(); renderCats(); renderQuiz(); sSoft();
+  toast(filterLabel(f) + ' ' + filterIds(f).length + '문제를 섞었어요');
+});
+
+function renderQuiz(){
+  renderCats();
+  const qz = S.quiz;
+  if(qz.deck === null) qz.deck = buildDeck(qz.filter);
+  const total = filterIds(qz.filter).length;
+  $('remain').innerHTML = '남은 문제 <b>' + qz.deck.length + '</b> / ' + total;
+
+  if(!rolling) drawCardHtml();
+
+  qSkip.hidden = !(qz.current !== null && !qz.revealed);
+  if(qz.current !== null && !qz.revealed){
+    qMain.textContent = '👀 정답 보기';
+    qMain.classList.add('show-ans');
+  } else if(qz.current !== null){
+    qMain.textContent = '🎲 다음 문제 뽑기';
+    qMain.classList.remove('show-ans');
+  } else {
+    qMain.textContent = '🎲 문제 뽑기';
+    qMain.classList.remove('show-ans');
+  }
+  qcard.classList.toggle('revealed', qz.current !== null && qz.revealed);
+}
+
+function drawCardHtml(){
+  const qz = S.quiz;
+  if(qz.current === null){
+    qcard.innerHTML = `
+      <div class="cardback">
+        <div class="backicon">🎲</div>
+        <div class="backbig">문제를 뽑아 볼까요?</div>
+        <div class="backsub">${filterLabel(qz.filter)} · 모두 ${filterIds(qz.filter).length}문제 · 남은 ${qz.deck.length}문제</div>
+      </div>`;
+    return;
+  }
+  const q = QUIZ[qz.current];
+  const cat = CATS[q.cat];
+  let html = `<div class="qcat" style="--cc:${cat.color}">${cat.icon} ${cat.label}</div>`;
+  if(q.cat === 'choseong'){
+    html += `<div class="choseong">${q.c.split('').join(' ')}</div>`;
+  }
+  html += `<div class="qtext">${esc(q.q)}</div>`;
+  if(qz.revealed){
+    const isOX = q.cat === 'ox';
+    const neg = isOX && q.a === 'X';
+    html += `<div class="ansbox${neg ? ' neg' : ''}">
+      <div class="anslabel">정답</div>
+      <div class="anstext${neg ? ' neg' : ''}">${esc(q.a)}</div>
+      ${q.e ? `<div class="ans-extra">${esc(q.e)}</div>` : ''}
+    </div>`;
+    html += `<div class="recall"><b>💬 함께 나눠요</b> ${esc(q.recall)}</div>`;
+    let aw = '';
+    for(let i=0;i<S.count;i++){
+      aw += `<button data-award="${i}" style="--c:${SLOTS[i].c}">✅ ${esc(S.teams[i].name)} +1</button>`;
+    }
+    html += `<div class="awards">${aw}</div>`;
+  }
+  qcard.innerHTML = html;
+}
+
+function doReveal(){
+  if(S.quiz.current === null || S.quiz.revealed) return;
+  S.quiz.revealed = true; save(); renderQuiz();
+}
+
+function drawNext(){
+  const qz = S.quiz;
+  if(qz.deck.length === 0){
+    qz.current = null; qz.revealed = false; save(); renderQuiz();
+    toast('이 퀴즈를 모두 뽑았어요! 🔄 다시 섞기를 눌러 주세요.');
+    return;
+  }
+  qz.current = qz.deck.shift();
+  qz.revealed = false;
+  save(); renderQuiz();
+}
+
+function rollDraw(){
+  if(rolling) return;
+  const qz = S.quiz;
+  if(qz.current !== null && !qz.revealed){ doReveal(); return; }
+  if(qz.deck.length === 0){
+    qz.current = null; qz.revealed = false; save(); renderQuiz();
+    toast('이 퀴즈를 모두 뽑았어요! 🔄 다시 섞기를 눌러 주세요.');
+    return;
+  }
+  rolling = true;
+  qSkip.hidden = true;
+  qMain.disabled = true; qShuffle.disabled = true;
+  qcard.classList.add('rolling');
+  qcard.classList.remove('revealed');
+
+  const catKeys = qz.filter === 'all' ? CAT_ORDER : [qz.filter];
+  const faces = ['🎲','🃏','🎯','✨','🎰','🃏','🎲'];
+  let step = 0;
+  const totalSteps = 12;
+  const intId = setInterval(()=>{
+    const k = catKeys[step % catKeys.length];
+    const icon = step >= totalSteps - 3 ? '🎯' : faces[step % faces.length];
+    const label = step >= totalSteps - 3 ? '두구두구…' : CATS[k].icon + ' ' + CATS[k].label + ' 문제';
+    qcard.innerHTML = `<div class="cardback"><div class="backicon">${icon}</div><div class="backbig">${label}</div><div class="backsub">잠시만 기다려 주세요…</div></div>`;
+    sTick();
+    step++;
+    if(step > totalSteps){
+      clearInterval(intId);
+      rolling = false;
+      qMain.disabled = false; qShuffle.disabled = false;
+      qcard.classList.remove('rolling');
+      drawNext();
+    }
+  }, 78);
+}
+
+qMain.addEventListener('click', ()=>{
+  if(rolling) return;
+  const qz = S.quiz;
+  if(qz.current !== null && !qz.revealed) doReveal();
+  else rollDraw();
+});
+qSkip.addEventListener('click', ()=>{ if(!rolling) drawNext(); });
+qShuffle.addEventListener('click', ()=>{
+  if(rolling) return;
+  S.quiz = {filter:S.quiz.filter, deck: buildDeck(S.quiz.filter), current:null, revealed:false};
+  save(); renderQuiz(); sSoft();
+  toast('🔄 ' + filterLabel(S.quiz.filter) + ' ' + S.quiz.deck.length + '문제를 다시 섞었어요');
+});
+qcard.addEventListener('click', e=>{
+  const b = e.target.closest('button[data-award]');
+  if(!b) return;
+  const i = +b.dataset.award;
+  const after = changeScore(i, 1);
+  sBlip();
+  toast(`🎉 ${S.teams[i].name} +1점! (지금 ${after}점)`);
+});
+
+/* ══════════ 키보드 ══════════ */
+document.addEventListener('keydown', e=>{
+  if(e.key === 'Escape'){
+    if(overlay.classList.contains('show')) closeModal();
+    return;
+  }
+  if(overlay.classList.contains('show')) return;
+  const tag = (e.target && e.target.tagName) || '';
+  if(tag === 'INPUT' || tag === 'TEXTAREA') return;
+  if(S.tab === 'quiz' && !rolling){
+    if(e.key === ' ' || e.key === 'Enter'){ /* 버튼 기본 동작에 맡김 */ }
+  }
+});
+
+/* ══════════ 시작 ══════════ */
+if(S.quiz.deck === null) S.quiz.deck = buildDeck(S.quiz.filter);
+renderMute();
+renderTeams();
+tRender();
+setTab(S.tab);
+renderQuiz();
+
+/* 테스트용 훅 (동작에는 영향 없음) */
+window.__board = {get state(){return S;}, QUIZ, changeScore, drawNext, rollDraw, doReveal, setTab};
+})();
+</script>
+</body>
+</html>
